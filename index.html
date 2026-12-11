@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Seb Sport — PWA personnelle de sport : Tabata, Routine Dos Matin et Programme Calisthénie Protection Dos, 100% hors-ligne.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Seb Sport">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="apple-touch-icon" href="./assets/logo-192.png">
+  <title>Seb Sport — Coach &amp; Timer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./assets/logo.svg" alt="Seb Sport" class="brand-logo" width="34" height="34">
+        <div class="brand-text">
+          <h1>SEB SPORT</h1>
+          <span class="brand-sub" id="offline-badge">Hors-ligne prêt</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-install" class="icon-pill install-pill hidden" type="button" title="Installer l'application">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Installer</span>
+        </button>
+
+        <button id="btn-history-open" class="week-pill" type="button" title="Historique des séances">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span id="header-week-count">0/sem</span>
+        </button>
+
+        <button id="btn-toggle-sound" class="icon-btn active" type="button" aria-label="Bips sonores" title="Bips sonores">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+
+        <button id="btn-toggle-voice" class="icon-btn active" type="button" aria-label="Synthèse vocale FR" title="Voix française">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+
+        <button id="btn-toggle-vibrate" class="icon-btn active" type="button" aria-label="Vibrations" title="Vibrations">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M2 8v8"/><path d="M22 8v8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- TAB 1: TIMER LIBRE / TABATA -->
+      <section id="tab-timer" class="tab-panel active" aria-label="Timer Libre">
+        <div class="section-intro">
+          <h2>Timer Libre &amp; Tabata</h2>
+          <p>Intervalles personnalisables, bips Web Audio et annonce vocale.</p>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="presets-strip" id="tabata-presets"></div>
+
+        <!-- Tabata Config Grid -->
+        <div class="config-grid">
+          <div class="config-card accent-prep">
+            <div class="config-label">Préparation</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-field="prep" data-delta="-5" aria-label="Moins 5 secondes">−5</button>
+              <span class="step-value" id="val-prep">10s</span>
+              <button type="button" class="step-btn" data-field="prep" data-delta="5" aria-label="Plus 5 secondes">+5</button>
+            </div>
+          </div>
+
+          <div class="config-card accent-work">
+            <div class="config-label">Effort</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-field="work" data-delta="-5" aria-label="Moins 5 secondes">−5</button>
+              <span class="step-value" id="val-work">40s</span>
+              <button type="button" class="step-btn" data-field="work" data-delta="5" aria-label="Plus 5 secondes">+5</button>
+            </div>
+          </div>
+
+          <div class="config-card accent-rest">
+            <div class="config-label">Repos</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-field="rest" data-delta="-5" aria-label="Moins 5 secondes">−5</button>
+              <span class="step-value" id="val-rest">20s</span>
+              <button type="button" class="step-btn" data-field="rest" data-delta="5" aria-label="Plus 5 secondes">+5</button>
+            </div>
+          </div>
+
+          <div class="config-card">
+            <div class="config-label">Cycles / série</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-field="cycles" data-delta="-1" aria-label="Moins 1 cycle">−</button>
+              <span class="step-value" id="val-cycles">8</span>
+              <button type="button" class="step-btn" data-field="cycles" data-delta="1" aria-label="Plus 1 cycle">+</button>
+            </div>
+          </div>
+
+          <div class="config-card">
+            <div class="config-label">Séries (Tours)</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-field="sets" data-delta="-1" aria-label="Moins 1 série">−</button>
+              <span class="step-value" id="val-sets">1</span>
+              <button type="button" class="step-btn" data-field="sets" data-delta="1" aria-label="Plus 1 série">+</button>
+            </div>
+          </div>
+
+          <div class="config-card accent-longrest">
+            <div class="config-label">Repos entre séries</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-field="longRest" data-delta="-15" aria-label="Moins 15 secondes">−15</button>
+              <span class="step-value" id="val-longRest">60s</span>
+              <button type="button" class="step-btn" data-field="longRest" data-delta="15" aria-label="Plus 15 secondes">+15</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-bar">
+          <div class="summary-stat">
+            <span class="summary-label">Durée totale</span>
+            <strong id="tabata-total-time">08:10</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-label">Intervalles</span>
+            <strong id="tabata-total-intervals">8 efforts</strong>
+          </div>
+        </div>
+
+        <button id="btn-start-tabata" class="btn-primary btn-xl" type="button">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>DÉMARRER LE TIMER</span>
+        </button>
+
+        <!-- Quick Weekly Motivation Strip -->
+        <div class="mini-motivation-card" id="timer-week-strip"></div>
+      </section>
+
+      <!-- TAB 2: ROUTINE DOS (MATIN) -->
+      <section id="tab-dos" class="tab-panel" aria-label="Routine Dos Matin">
+        <div id="dos-container"></div>
+      </section>
+
+      <!-- TAB 3: CALISTHÉNIE (PROTECTION DOS) -->
+      <section id="tab-calisthenie" class="tab-panel" aria-label="Programme Calisthénie">
+        <div id="calisthenie-container"></div>
+      </section>
+
+      <!-- TAB 4: MES SÉANCES & SAUVEGARDE -->
+      <section id="tab-custom" class="tab-panel" aria-label="Mes Séances">
+        <div class="section-intro row-between">
+          <div>
+            <h2>Mes Séances</h2>
+            <p>Créez vos routines, suivez votre historique et sauvegardez en JSON.</p>
+          </div>
+          <button id="btn-new-routine" class="btn-primary btn-sm" type="button">+ Nouvelle</button>
+        </div>
+
+        <!-- Motivation & History Summary Card -->
+        <div id="custom-history-summary" class="history-summary-card"></div>
+
+        <!-- Custom Routines List -->
+        <div class="subsection-header">
+          <h3>Mes routines personnalisées</h3>
+        </div>
+        <div id="custom-routines-list" class="routine-cards-stack"></div>
+
+        <!-- Duplicate Built-in Helper -->
+        <div class="backup-card">
+          <h3>Personnaliser une routine intégrée</h3>
+          <p class="muted">Dupliquez la Routine Dos ou une séance Calisthénie dans "Mes Séances" pour modifier librement les temps, séries ou exercices.</p>
+          <div class="quick-clone-grid" id="clone-builtin-buttons"></div>
+        </div>
+
+        <!-- Backup JSON Export / Import -->
+        <div class="backup-card">
+          <h3>Sauvegarde &amp; Transfert (JSON)</h3>
+          <p class="muted">100% local sur votre téléphone. Exportez vos séances et votre historique pour les sauvegarder ou les transférer.</p>
+          <div class="backup-actions">
+            <button id="btn-export-json" class="btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exporter JSON</span>
+            </button>
+            <label class="btn-secondary file-btn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Importer JSON</span>
+              <input id="input-import-json" type="file" accept=".json,application/json" hidden>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button type="button" class="nav-btn active" data-tab="timer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M10 2h4"/></svg>
+        <span>Timer Libre</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="dos">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13"/><path d="M8 12h8"/><path d="M9 17h6"/></svg>
+        <span>Routine Dos</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="calisthenie">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M4 10v4"/><path d="M20 10v4"/><path d="M7 8v8"/><path d="M17 8v8"/><path d="M7 12h10"/></svg>
+        <span>Calisthénie</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="custom">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <span>Mes Séances</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- FULL-SCREEN ACTIVE WORKOUT / TIMER RUNNER -->
+  <div id="runner-overlay" class="runner-overlay hidden" data-phase="prep" role="dialog" aria-modal="true" aria-label="Séance en cours">
+    <div class="runner-topbar">
+      <button id="runner-close" class="runner-close-btn" type="button" aria-label="Quitter la séance">✕</button>
+      <div class="runner-meta">
+        <div id="runner-title" class="runner-title">Séance</div>
+        <div id="runner-step-counter" class="runner-step-counter">Étape 1 / 1</div>
+      </div>
+      <div class="runner-indicators">
+        <span id="runner-wakelock" class="wakelock-pill hidden" title="Écran maintenu allumé">☀ Écran actif</span>
+        <button id="runner-sound-toggle" class="runner-mini-btn" type="button" aria-label="Son">🔊</button>
+      </div>
+    </div>
+
+    <div class="runner-progress-track">
+      <div id="runner-progress-fill" class="runner-progress-fill"></div>
+    </div>
+
+    <div class="runner-body">
+      <div class="runner-phase-row">
+        <span id="runner-phase-badge" class="phase-badge">PRÉPARATION</span>
+        <span id="runner-elapsed" class="runner-elapsed">00:00</span>
+      </div>
+
+      <h2 id="runner-exercise-name" class="runner-exercise-name">Préparez-vous</h2>
+      <div id="runner-subtitle" class="runner-subtitle"></div>
+
+      <!-- TIMED VIEW (Circular Progress Ring + Giant Digits) -->
+      <div id="runner-timer-view" class="runner-timer-view">
+        <div class="ring-container">
+          <svg class="progress-ring" viewBox="0 0 260 260">
+            <circle class="ring-bg" cx="130" cy="130" r="114"/>
+            <circle id="runner-ring-fg" class="ring-fg" cx="130" cy="130" r="114"/>
+          </svg>
+          <div class="ring-center">
+            <div id="runner-clock" class="runner-clock">00:10</div>
+            <div id="runner-clock-sub" class="runner-clock-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPS VIEW (Sets counter + Giant "Série terminée" button) -->
+      <div id="runner-reps-view" class="runner-reps-view hidden">
+        <div class="reps-target-card">
+          <div class="reps-format" id="runner-reps-format">3 séries de 12 rép</div>
+          <div class="reps-sets-dots" id="runner-sets-dots"></div>
+          <div class="reps-remaining-text" id="runner-reps-remaining">2 séries restantes</div>
+        </div>
+
+        <div class="reps-rest-adjust">
+          <span>Repos après série :</span>
+          <button type="button" id="runner-rest-minus" class="mini-step-btn">−15s</button>
+          <strong id="runner-rest-value">60s</strong>
+          <button type="button" id="runner-rest-plus" class="mini-step-btn">+15s</button>
+        </div>
+
+        <button id="btn-set-complete" class="btn-set-done" type="button">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="btn-set-complete-label">SÉRIE TERMINÉE</span>
+        </button>
+      </div>
+
+      <!-- DONE VIEW -->
+      <div id="runner-done-view" class="runner-done-view hidden">
+        <div class="done-trophy">🏆</div>
+        <h3>Séance terminée !</h3>
+        <p id="runner-done-summary" class="done-summary"></p>
+        <button id="btn-done-finish" class="btn-primary btn-xl" type="button">RETOUR À L'ACCUEIL</button>
+      </div>
+
+      <!-- GUIDANCE / SAFETY CUE BOX -->
+      <div id="runner-guidance" class="runner-guidance hidden">
+        <div id="runner-next-banner" class="next-banner hidden"></div>
+        <div id="runner-instructions-box" class="guidance-box hidden">
+          <div class="guidance-label">CONSIGNE TECHNIQUE</div>
+          <p id="runner-instructions-text"></p>
+        </div>
+        <div id="runner-safety-box" class="safety-box hidden">
+          <div class="safety-label">🛡️ POINT CLÉ &amp; SÉCURITÉ</div>
+          <p id="runner-safety-text"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Quick Controls -->
+    <div id="runner-controls" class="runner-controls">
+      <button id="btn-prev-step" class="ctrl-btn" type="button" aria-label="Étape précédente">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        <span>Préc.</span>
+      </button>
+
+      <button id="btn-pause-resume" class="ctrl-btn ctrl-main" type="button" aria-label="Pause ou Reprendre">
+        <span id="pause-icon">⏸</span>
+        <span id="pause-label">Pause</span>
+      </button>
+
+      <button id="btn-add-15" class="ctrl-btn ctrl-boost" type="button" aria-label="Ajouter 15 secondes">
+        <span class="boost-text">+15s</span>
+        <span id="boost-sublabel">Repos</span>
+      </button>
+
+      <button id="btn-next-step" class="ctrl-btn" type="button" aria-label="Étape suivante">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        <span>Suiv.</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM ROUTINE EDITOR -->
+  <div id="editor-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Éditeur de séance">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="editor-modal-title">Nouvelle séance</h3>
+        <button type="button" class="icon-btn" id="editor-close" aria-label="Fermer">✕</button>
+      </div>
+
+      <form id="routine-editor-form" class="modal-body">
+        <input type="hidden" id="edit-routine-id">
+        <div class="form-group">
+          <label for="edit-routine-name">Nom de la séance *</label>
+          <input type="text" id="edit-routine-name" required placeholder="Ex: Gainage & Mobilité Soir">
+        </div>
+        <div class="form-group">
+          <label for="edit-routine-objective">Objectif / Description</label>
+          <input type="text" id="edit-routine-objective" placeholder="Ex: Renforcement profond sans douleur">
+        </div>
+        <div class="form-group">
+          <label for="edit-routine-rule">Règle d'or (optionnel)</label>
+          <input type="text" id="edit-routine-rule" placeholder="Ex: Garder les abdos engagés sur chaque mouvement">
+        </div>
+
+        <div class="editor-ex-header">
+          <h4>Exercices</h4>
+          <button type="button" id="btn-add-exercise" class="btn-secondary btn-sm">+ Exercice</button>
+        </div>
+
+        <div id="editor-exercises-list" class="editor-exercises-list"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="editor-cancel" class="btn-secondary">Annuler</button>
+          <button type="submit" class="btn-primary">Enregistrer la séance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORY & CALENDAR -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Historique d'entraînement">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Historique &amp; Régularité</h3>
+        <button type="button" class="icon-btn" id="history-close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body" id="history-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
